@@ -3,11 +3,25 @@
 //! This is scaffolding that runs end-to-end: replace the bodies of `part1` and
 //! `part2` with the real puzzle logic (and update the test expectations).
 
-use crate::days::parse::lines;
+use std::collections::HashMap;
+
+use crate::days::parse::{integers, lines};
 
 pub fn part1(input: &str) -> String {
-    let values = lines::<i64>(input);
-    let answer: i64 = values.iter().sum();
+    let values = integers::<i64>(input);
+    let mut ids = HashMap::new();
+    values.iter().for_each(|id| {
+        if let Some(existing) = ids.get_mut(&id) {
+            *existing += 1;
+        } else {
+            ids.insert(id, 1);
+        }
+    });
+
+    let mut x: Vec<_> = ids.iter().collect();
+    x.sort_by(|x, y| y.1.cmp(x.1));
+
+    let answer = x.iter().take(3).fold(1, |acc, (x, _)| acc * (***x));
     answer.to_string()
 }
 
